@@ -10,6 +10,9 @@ import { ApixuService } from '../apixu.service';
 export class WeatherComponent implements OnInit {
   public weatherSearchForm: FormGroup;
   public weatherData: any;
+  public isLoading = false;
+  public errorMessage = '';
+  public recentSearches: string[] = [];
 
   constructor(
     private formBuilder: FormBuilder,
@@ -22,9 +25,33 @@ export class WeatherComponent implements OnInit {
   }
 
   sendToAPIXU(formValues) {
-    this.apixuService.getWeather(formValues.location).subscribe(data => {
-      this.weatherData = data;
+    const location = formValues.location && formValues.location.trim();
+    if (!location) {
+      this.errorMessage = 'Please enter a location to search.';
+      return;
+    }
+
+    this.errorMessage = '';
+    this.isLoading = true;
+    this.apixuService.getWeather(location).subscribe({
+      next: (data) => {
+        this.weatherData = data;
+        // keep recent searches (unique, latest first, max 5)
+        this.recentSearches = [location, ...this.recentSearches.filter(s => s.toLowerCase() !== location.toLowerCase())].slice(0,5);
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.errorMessage = 'Unable to fetch weather. Please try again.';
+        console.error('Weather API error', err);
+        this.isLoading = false;
+      }
     });
+  }
+
+  // helper to trigger search from recent item
+  searchLocation(location: string) {
+    this.weatherSearchForm.patchValue({ location });
+    this.sendToAPIXU({ location });
   }
 
 }

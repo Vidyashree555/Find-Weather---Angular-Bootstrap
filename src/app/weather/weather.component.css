@@ -1,0 +1,25 @@
+:host {
+	display: block;
+}
+
+.weather-icon {
+	width: 64px;
+	height: 64px;
+}
+
+.temp-display {
+	font-size: 1.6rem;
+	font-weight: 600;
+}
+
+.loading-overlay {
+	position: absolute;
+	inset: 0;
+	background: rgba(255,255,255,0.7);
+	z-index: 10;
+}
+
+@media (max-width: 576px) {
+	.weather-icon { width: 48px; height: 48px; }
+	.temp-display { font-size: 1.25rem; }
+}
